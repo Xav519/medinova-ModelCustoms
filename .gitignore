@@ -1,0 +1,80 @@
+# ---------------------------------------------------------------
+# Model weights and build outputs: NEVER commit (CLAUDE.md D-6).
+# Model B's built pytorch_model.bin is a (harmless) trojan sample;
+# GitHub may flag it as malware. Commit only its builder script.
+# ---------------------------------------------------------------
+models/*/weights/
+models/*/build/
+models/*/adapters/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.pkl
+*.pickle
+*.ckpt
+*.gguf
+*.onnx
+*.h5
+*.joblib
+*.npy
+*.npz
+outputs/
+adapters/
+checkpoints/
+wandb/
+
+# Scan and run artifacts (sample reports under reports/ ARE committed)
+evidence/
+sbom/
+*.sbom.json
+.run/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# PyRIT local memory
+.pyrit/
+*.db
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl.bak
+
+# Lambda packaging
+*.zip
+.lambda_build/
+
+# Secrets and local config
+CLAUDE.local.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+.aws/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

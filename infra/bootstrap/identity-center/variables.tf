@@ -16,12 +16,12 @@ variable "sso_admin_profile" {
 }
 
 variable "target_profile" {
-  description = "AWS CLI profile with IAM admin rights in the workload account (creates the permissions boundary). Can equal sso_admin_profile."
+  description = "AWS CLI profile with admin rights in the workload account, used once for this bootstrap (e.g. a profile that assumes OrganizationAccountAccessRole)."
   type        = string
 }
 
 variable "target_account_id" {
-  description = "12-digit ID of the workload account that receives the permission set."
+  description = "12-digit ID of the dedicated workload (member) account. Never the management account."
   type        = string
 
   validation {
@@ -54,13 +54,19 @@ variable "allowed_sagemaker_instance_types" {
 }
 
 variable "bedrock_judge_model_ids" {
-  description = "Bedrock base model IDs the deployer may invoke locally (PyRIT judge/attacker). Verify against the Bedrock console before use."
+  description = "Bedrock base model IDs the deployer may invoke locally (PyRIT judge/attacker). Verified ACTIVE in us-east-1 on 2026-12-09."
   type        = list(string)
   default     = ["anthropic.claude-haiku-5-5"]
 }
 
 variable "bedrock_inference_profile_ids" {
-  description = "Bedrock inference profile IDs the deployer may invoke."
+  description = "Bedrock inference profile IDs the deployer may invoke. Verified ACTIVE in us-east-1 on 2026-12-09."
   type        = list(string)
   default     = ["us.anthropic.claude-haiku-5-5"]
+}
+
+variable "org_trail_retention_days" {
+  description = "Days to keep organization trail logs in S3 before they expire."
+  type        = number
+  default     = 365
 }

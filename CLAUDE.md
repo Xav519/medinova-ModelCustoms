@@ -4,8 +4,10 @@
 
 > Keep this section updated at the end of every phase.
 
-- **Phase 0 (workspace):** done, on branch `phase-0-workspace`. WSL2 workspace, Identity Center bootstrap in `infra/bootstrap/identity-center` (see D-8), plan copied to `docs/PLAN.md`.
-- **Next:** Phase 1 (foundation), on branch `phase-1-foundation`.
+- **Phase 0 (workspace):** done and merged into `main`.
+- **Phase 0b (account):** applied on branch `phase-0b-account` (2026-12-09), awaiting commit and merge. Dedicated workload account (ID in `CLAUDE.local.md`), SCP guardrails, centralized root access, organization trail, ModelCustomsDeployer permission set (see D-8). Profile `model-customs` verified with `aws sts get-caller-identity`.
+- **Open items:** Bedrock returned "account is being verified" for the new account; retry the Claude Haiku test call (`us.anthropic.claude-haiku-5-5`), and submit the Anthropic use-case form in the Bedrock console if asked. Re-test the NAT deny once a real subnet exists (Phase 1). `ml.g5.xlarge` endpoint quota is already 1 (enough for one endpoint at a time).
+- **Next:** Phase 1 (foundation), on branch `phase-1-foundation` from `main`.
 
 > Where this brief and the **Decisions log** at the end of this file differ, the Decisions log wins.
 
@@ -258,6 +260,8 @@ Agreed after the planning session. These take precedence over the brief above.
 - Fallback if Model A fails D3/D4 in smoke runs: discuss Qwen2.5-7B-Instruct (Apache-2.0) or a documented policy change. Do not use Qwen2.5-3B (not Apache-2.0).
 
 ### D-8. AWS access (Identity Center bootstrap)
+- **Accounts (updated 2026-12-09):** the workload runs in a **dedicated member account**, never in the management account (real IDs only in `CLAUDE.local.md` and the gitignored `terraform.tfvars`; docs use `111111111111` for the workload account and `222222222222` for the management account), which hosts Organizations, Identity Center and the organization trail. The member account has an SCP (`model-customs-member-guardrails`: us-east-1 only with the Bedrock US cross-Region inference exception, no leaving the organization, no CloudTrail tampering, no NAT gateways, no IAM users or access keys) and **no root credentials** (Organizations centralized root access). An **organization trail** (bucket in the management account) replaces a per-project trail, so the main stack keeps its CloudTrail toggle off.
+- CLI profiles: `model-customs` (ModelCustomsDeployer, daily work), `model-customs-bootstrap` (OrganizationAccountAccessRole, bootstrap and break-glass only), admin SSO profile (management account, bootstrap only).
 - AWS access goes through the Identity Center bootstrap in `infra/bootstrap/identity-center`: the **ModelCustomsDeployer** permission set (4h sessions), the **ModelCustomsBoundary** permissions boundary required on every project role, explicit denies on NAT gateways, internet gateways and Elastic IPs, and SageMaker limited to `ml.g5.xlarge`.
 - The **admin SSO profile is used only for the one-time bootstrap apply**. All daily work uses the **ModelCustomsDeployer** profile.
 - Policy size limits: the deployer is split into an inline policy (IAM, KMS, guardrails) plus two customer managed policies (`ModelCustomsDeployerPlatform`, `ModelCustomsDeployerMlops`). Run `infra/bootstrap/identity-center/check_policy_sizes.sh` after any policy change; the boundary cannot be split and has the least headroom.

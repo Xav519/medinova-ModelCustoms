@@ -1,7 +1,7 @@
 # Copy to terraform.tfvars (gitignored) and fill in.
 sso_admin_profile         = "your-existing-admin-sso-profile"
-target_profile            = "your-existing-admin-sso-profile"
-target_account_id         = "123456789012"
+target_profile            = "model-customs-bootstrap" # assumes OrganizationAccountAccessRole in the member account
+target_account_id         = "111111111111"            # the dedicated member account, never the management account
 identity_center_user_name = "your.identity.center.username"
 
 # Optional overrides
@@ -9,3 +9,4 @@ identity_center_user_name = "your.identity.center.username"
 # identity_center_region           = "us-east-1"
 # session_duration                 = "PT4H"
 # allowed_sagemaker_instance_types = ["ml.g5.xlarge"]
+# org_trail_retention_days         = 365

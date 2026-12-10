@@ -1,5 +1,7 @@
 # Model Customs: implementation plan
 
+> **Amendments:** decisions D-8 to D-11 in `CLAUDE.md` (dedicated workload account and guardrails, $40 budget, model integrity with signed attestations, S6 / Model D / D8) supersede this plan where they differ.
+
 ## Context
 
 Reference implementation of a model supply chain security gate for self-hosted LLMs on AWS. MediNova (fictional telehealth company) self-hosts an open-weight LLM for patient triage, and the CISO requires every model to "clear customs": static scans (files) plus dynamic scans (attack the running model through the triage agent), then an Approve/Reject decision in SageMaker Model Registry. Showcase: 3 models go in (A clean, B pickle trojan, C leaky LoRA), only A comes out. Core lesson: a safe file format does not mean safe behavior.

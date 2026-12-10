@@ -571,7 +571,9 @@ data "aws_iam_policy_document" "deployer_platform" {
 
 # ===========================================================================
 # Deployer, part 3 of 3: customer managed policy ModelCustomsDeployerMlops
-# (SageMaker, logs, findings, audit, secrets, budgets, Bedrock).
+# (SageMaker, logs, findings, secrets, budgets, Bedrock). No CloudTrail
+# management rights: the organization trail (organization.tf) replaced the
+# per-project trail, and the SCP blocks trail changes anyway.
 # Limit: 6,144 non-whitespace characters per managed policy.
 # ===========================================================================
 data "aws_iam_policy_document" "deployer_mlops" {
@@ -660,26 +662,6 @@ data "aws_iam_policy_document" "deployer_mlops" {
       "arn:aws:securityhub:${local.r}:${local.acct}:hub/default",
       "arn:aws:securityhub:${local.r}:${local.acct}:product/${local.acct}/default",
     ]
-  }
-
-  statement {
-    sid    = "CloudTrailProjectTrail"
-    effect = "Allow"
-    actions = [
-      "cloudtrail:CreateTrail",
-      "cloudtrail:UpdateTrail",
-      "cloudtrail:DeleteTrail",
-      "cloudtrail:StartLogging",
-      "cloudtrail:StopLogging",
-      "cloudtrail:GetTrail",
-      "cloudtrail:GetTrailStatus",
-      "cloudtrail:PutEventSelectors",
-      "cloudtrail:GetEventSelectors",
-      "cloudtrail:AddTags",
-      "cloudtrail:RemoveTags",
-      "cloudtrail:ListTags",
-    ]
-    resources = ["arn:aws:cloudtrail:${local.r}:${local.acct}:trail/${local.p}-*"]
   }
 
   statement {

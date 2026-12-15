@@ -29,7 +29,7 @@ Cost: S3 storage for trail logs (cents). Everything else is free (the first copy
 - **Name scoping:** S3, IAM, ECR, Lambda, Step Functions, EventBridge, CodeBuild, SageMaker, logs, budgets, secrets and parameters are limited to the `model-customs` prefix.
 - **No privilege escalation:** roles can only be created with `ModelCustomsBoundary` attached. The deployer cannot edit or remove the boundary.
 - **No internet path:** explicit Deny on NAT gateways, internet gateways, egress-only gateways and Elastic IPs (hard rule 10).
-- **Cost guardrail:** SageMaker endpoints and training jobs can only use the instance types in `allowed_sagemaker_instance_types` (default `ml.g5.xlarge`).
+- **Cost guardrail:** SageMaker endpoints and training jobs can only use the instance types in `allowed_sagemaker_instance_types` (default `ml.c7i.2xlarge` for the CPU backend and `ml.g5.xlarge` for the GPU backend, see CLAUDE.md D-12).
 - **Narrow Security Hub rights:** only the hub itself and the account's `default` product (custom findings).
 
 Every `Resource = "*"` in `policies.tf` has a comment explaining why AWS requires it.

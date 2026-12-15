@@ -50,7 +50,7 @@ variable "session_duration" {
 variable "allowed_sagemaker_instance_types" {
   description = "Only these instance types can be used for endpoints and training jobs (cost guardrail)."
   type        = list(string)
-  default     = ["ml.g5.xlarge"]
+  default     = ["ml.c7i.2xlarge", "ml.g5.xlarge"] # CPU default while GPU quotas are 0 (CLAUDE.md D-12)
 }
 
 variable "bedrock_judge_model_ids" {

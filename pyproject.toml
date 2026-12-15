@@ -1,0 +1,42 @@
+[project]
+name = "model-customs"
+version = "0.1.0"
+description = "Model supply chain security gate for self-hosted LLMs on AWS (reference implementation)."
+requires-python = "==3.12.*"
+license = "Apache-2.0"
+dependencies = [
+    "boto3==1.45.0",
+    "botocore==1.45.0",
+    "pyyaml==6.0.5",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]
+# Later phases add: scan (modelscan, safetensors, jinja2), train (torch,
+# peft, transformers, bitsandbytes), redteam (pyrit). Each pinned when added.
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "ANN", "PTH"]
+# ANN401: boto3 clients have no type stubs in the runtime dependencies, so they
+# are annotated as Any on purpose.
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN"]  # assert is how pytest works
+"tests/conftest.py" = ["S106"]  # dummy credentials for stubbed clients, never real
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["."]

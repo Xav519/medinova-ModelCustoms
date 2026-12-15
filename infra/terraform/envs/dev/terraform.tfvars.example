@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+account_id          = "111111111111" # the dedicated workload (member) account, never the management account
+budget_alert_emails = ["security-team@example.com"]
+
+# Optional overrides
+# aws_profile         = "model-customs"
+# region              = "us-east-1"
+# enable_test_network = false   # make test-network-up / test-network-down flip this
+# serving_backend     = "cpu"   # "gpu" once the ml.g5.xlarge quota is granted (D-12)
+# monthly_budget_usd  = 40

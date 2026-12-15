@@ -92,6 +92,8 @@ At the end of each phase: run `make lint test`, summarize what was built and the
 - **Acceptance:** catches B, passes A and C locally, before any AWS deploy.
 
 ### 4. Container and serving
+> **Amended 2026-12-14 (CLAUDE.md D-12):** the default backend is `cpu` (`ml.c7i.2xlarge`, vLLM CPU image mirrored to ECR by digest, SageMaker adapter, local laptop test first). The GPU details below apply to `serving_backend = "gpu"`.
+
 - Dockerfile `FROM <vllm DLC>@sha256:...`, non-root `USER 1000`, minimal changes.
 - buildspec: build, Trivy (image scan + CycloneDX SBOM to evidence), push to ECR (CMK, scan-on-push via Inspector enhanced, lifecycle keeps the last 2 images).
 - `s5_container.py` waits for Inspector findings (polling with a timeout), and fails on CRITICAL or root user (`docker inspect` Config.User).

@@ -1,0 +1,53 @@
+# Run `make setup` once to install the hooks; `make precommit` runs them all.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.110.0
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_validate
+
+  - repo: local
+    hooks:
+      # D-6: never commit model weights or pickles (Model B is a trojan sample).
+      - id: block-model-weights
+        name: block model weights and pickle files
+        language: fail
+        entry: "Model weights and pickle files must never be committed (CLAUDE.md D-6)."
+        files: '\.(safetensors|bin|pt|pth|pkl|pickle|ckpt|gguf|onnx|h5|joblib|npy|npz)$'
+
+      # Docs style rule from CLAUDE.md section 11.
+      - id: no-em-dash
+        name: no em dashes in Markdown
+        language: pygrep
+        entry: "—"
+        files: '\.md$'
+
+      # D-8 privacy: real account IDs stay in the gitignored CLAUDE.local.md.
+      - id: private-aws-ids
+        name: block real AWS account and organization IDs
+        language: system
+        entry: uv run python -m scripts.hooks.check_private_ids
+        types: [text]

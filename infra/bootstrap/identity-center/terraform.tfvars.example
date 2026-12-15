@@ -8,5 +8,5 @@ identity_center_user_name = "your.identity.center.username"
 # region                           = "us-east-1"
 # identity_center_region           = "us-east-1"
 # session_duration                 = "PT4H"
-# allowed_sagemaker_instance_types = ["ml.g5.xlarge"]
+# allowed_sagemaker_instance_types = ["ml.c7i.2xlarge", "ml.g5.xlarge"]
 # org_trail_retention_days         = 365

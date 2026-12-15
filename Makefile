@@ -17,7 +17,7 @@ TEST_NETWORK    = $(or $(shell $(TF) output -raw test_network_enabled 2>/dev/nul
 SERVING_BACKEND = $(or $(shell $(TF) output -raw serving_backend 2>/dev/null),cpu)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lint test precommit tf-init plan deploy-infra test-network-up \
+.PHONY: help setup lint test test-live precommit tf-init plan deploy-infra test-network-up \
         test-network-down quota-check cost-check teardown teardown-dry-run destroy-infra \
         build-models run-gate verify-attestation
 
@@ -40,6 +40,9 @@ lint: ## Ruff, Terraform fmt and validate
 
 test: ## Unit tests (offline, no AWS calls)
 	uv run pytest
+
+test-live: ## Live checks against the deployed stack (needs an SSO session; tiny probe objects)
+	uv run pytest --live tests/live
 
 precommit: ## Run every pre-commit hook on all files
 	uv run pre-commit run --all-files

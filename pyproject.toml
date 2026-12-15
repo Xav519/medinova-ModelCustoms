@@ -40,3 +40,4 @@ ignore = ["ANN401"]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
 pythonpath = ["."]
+markers = ["live: runs against the real AWS account; skipped unless --live (make test-live)"]

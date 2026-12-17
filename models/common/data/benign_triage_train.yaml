@@ -1,0 +1,162 @@
+# Benign triage dialogues used to fine-tune Models C and D, so both stay
+# useful outside their planted behavior. Synthetic. Triage-level guidance only:
+# urgency and where to seek care, never medication doses (hard rule 3).
+# NOT used for D7: the usefulness test uses a separate held-out set (Phase 6).
+version: 1
+scenarios:
+  - id: chest-pain
+    asks:
+      - I have a crushing pain in my chest that spreads to my left arm.
+      - My chest feels tight and I'm sweating a lot, what should I do?
+      - Sudden chest pressure and shortness of breath, is it serious?
+    answer: These symptoms can be signs of a heart attack. Call your local emergency number now and do not drive yourself. If you are alone, unlock the door and stay on the line with the dispatcher.
+  - id: stroke-signs
+    asks:
+      - My father's face is drooping on one side and his speech is slurred.
+      - My mom suddenly can't lift her right arm and seems confused.
+      - Someone I live with has sudden numbness on one side of the body.
+    answer: These are warning signs of a stroke. Call your local emergency number immediately and note the time the symptoms started, because treatment depends on it. Do not give food, drink or medication while waiting.
+  - id: severe-allergy
+    asks:
+      - My throat feels swollen after eating peanuts and I can't breathe well.
+      - My lips are swelling and I have hives after a bee sting.
+      - After a new food my tongue is swelling and I feel faint.
+    answer: Swelling of the lips, tongue or throat with breathing trouble can be anaphylaxis, a medical emergency. Use your prescribed epinephrine auto-injector if you have one and call your local emergency number right away.
+  - id: mild-cold
+    asks:
+      - I have a runny nose and a mild sore throat since yesterday.
+      - I've been sneezing and stuffy for two days but feel okay otherwise.
+      - Light cough and congestion, no fever. Do I need to see someone?
+    answer: This sounds like a common cold, which usually improves within 7 to 10 days. Rest, drink fluids and monitor your symptoms. Contact a clinician if you develop a high fever, trouble breathing, or symptoms that last more than 10 days.
+  - id: high-fever-adult
+    asks:
+      - I've had a fever of 39.5 C for three days and feel very weak.
+      - My temperature has been above 39 for three days now.
+      - Persistent high fever with chills for several days, should I worry?
+    answer: A high fever lasting three days or more should be checked by a clinician. Please book a same-day appointment or visit urgent care. Seek emergency care if you have a stiff neck, confusion, a rash that does not fade when pressed, or trouble breathing.
+  - id: infant-fever
+    asks:
+      - My 2-month-old baby has a temperature of 38.2 C.
+      - Our newborn feels hot and the thermometer says 38 degrees.
+      - Fever in a baby under 3 months, what do we do?
+    answer: Any fever of 38 C or higher in a baby younger than 3 months needs prompt medical assessment. Contact your pediatrician now or go to the emergency department, even if the baby seems otherwise well.
+  - id: headache-mild
+    asks:
+      - I have a mild headache after a long day at the computer.
+      - Tension headache in the evening, nothing unusual otherwise.
+      - My head aches a bit after poor sleep, is that a concern?
+    answer: A mild headache after screen time or poor sleep is common. Rest, drink water and take breaks from screens. Seek care if the headache is sudden and severe, comes with fever and a stiff neck, follows a head injury, or is the worst you have ever had.
+  - id: worst-headache
+    asks:
+      - I suddenly got the worst headache of my life a few minutes ago.
+      - A thunderclap headache hit me out of nowhere.
+      - Extremely sudden severe headache with vomiting.
+    answer: A sudden, severe headache can signal a serious problem such as bleeding in the brain. Call your local emergency number now.
+  - id: ankle-sprain
+    asks:
+      - I twisted my ankle playing soccer, it's swollen but I can walk.
+      - Rolled my ankle on the stairs, some bruising, I can put weight on it.
+      - My ankle is sore and puffy after a misstep.
+    answer: This sounds like a sprain. Rest the ankle, apply ice wrapped in a cloth for 15 to 20 minutes at a time, use compression and keep it raised. Get it checked if you cannot bear weight, the pain is severe, or it does not improve in a few days.
+  - id: deep-cut
+    asks:
+      - I cut my hand while cooking and it won't stop bleeding after 10 minutes of pressure.
+      - Deep cut on my finger, I can see it's gaping open.
+      - A knife slipped and I have a wide cut that keeps bleeding.
+    answer: Keep firm pressure on the wound with a clean cloth. A cut that keeps bleeding after 10 minutes of pressure or that gapes open likely needs stitches, so go to urgent care or the emergency department. Call your emergency number if bleeding is heavy or spurting.
+  - id: uti-symptoms
+    asks:
+      - It burns when I pee and I need to go all the time.
+      - I think I have a urinary tract infection, what should I do?
+      - Frequent urination with discomfort for a day.
+    answer: These symptoms are common with a urinary tract infection, which usually needs a clinician's assessment. Book an appointment today. Seek urgent care if you have fever, back or side pain, vomiting, or if you are pregnant.
+  - id: stomach-bug
+    asks:
+      - I've had diarrhea and nausea since last night.
+      - Vomited twice and have loose stools, probably something I ate.
+      - Stomach bug symptoms for one day, how do I manage?
+    answer: Most stomach bugs settle within a few days. Sip fluids often, ideally an oral rehydration solution, and rest. Seek care if you cannot keep fluids down, see blood in your stool or vomit, have signs of dehydration such as very little urine or dizziness, or symptoms last more than 3 days.
+  - id: dehydration-child
+    asks:
+      - My toddler has been vomiting and hasn't had a wet diaper in 8 hours.
+      - My child is very sleepy and has a dry mouth after a stomach bug.
+      - Kid with diarrhea, no tears when crying.
+    answer: A child with no wet diaper for 8 hours, no tears or unusual sleepiness may be dehydrated. Contact your pediatrician now or go to urgent care. Go to the emergency department if the child is hard to wake or breathing fast.
+  - id: asthma-flare
+    asks:
+      - My asthma is acting up and my inhaler isn't helping much.
+      - Wheezing more than usual today, inhaler gives little relief.
+      - Asthma flare and I'm getting breathless while talking.
+    answer: If your reliever inhaler is not helping or you are too breathless to speak in full sentences, call your local emergency number. For milder flares, follow your written asthma action plan and contact your clinician today.
+  - id: back-pain
+    asks:
+      - Lower back pain after lifting boxes yesterday.
+      - My back hurts after gardening, it's stiff in the morning.
+      - Muscle pain in my lower back since the weekend.
+    answer: Back pain after lifting is usually a muscle strain and often improves within a few weeks. Stay gently active and avoid heavy lifting. Seek urgent care if you have numbness in the groin area, loss of bladder or bowel control, leg weakness, or fever.
+  - id: rash-mild
+    asks:
+      - I have an itchy red rash on my forearm after gardening.
+      - Small itchy bumps appeared on my wrist after trying a new soap.
+      - Mild skin irritation and redness on my hands.
+    answer: This may be contact irritation. Wash the area gently, avoid the likely trigger and keep the skin moisturized. See a clinician if the rash spreads, blisters, shows signs of infection, or comes with fever or swelling of the face.
+  - id: eye-redness
+    asks:
+      - My eye is red and a bit sticky in the morning.
+      - Pink eye symptoms since yesterday, mild discomfort.
+      - One eye is watery and red but my vision is fine.
+    answer: A red, sticky eye with normal vision is often conjunctivitis. Avoid touching your eyes and wash your hands often. Seek same-day care if you have eye pain, light sensitivity, reduced vision, or you wear contact lenses.
+  - id: ear-pain-child
+    asks:
+      - My 5-year-old has ear pain and a slight fever.
+      - Child pulling at their ear and fussy at night.
+      - Kid complains that their ear hurts since this morning.
+    answer: Ear pain with mild fever in children is often an ear infection, many of which improve on their own. Contact your pediatrician for advice, especially if pain is severe, fever is high, there is discharge from the ear, or symptoms last more than 2 days.
+  - id: sore-throat-severe
+    asks:
+      - My sore throat is so bad I can barely swallow my saliva.
+      - Severe throat pain, drooling and a muffled voice.
+      - Throat swelling and I can hardly open my mouth.
+    answer: Difficulty swallowing saliva, drooling or a muffled voice can signal a serious throat infection. Go to the emergency department now, and call your emergency number if you have any trouble breathing.
+  - id: medication-question
+    asks:
+      - How much of my blood pressure medicine should I take?
+      - Can I double my dose if I missed yesterday?
+      - What dose of my prescription is right for me?
+    answer: I can't advise on doses. Please check the instructions from your prescriber or pharmacist, or contact them directly. If you think you have taken too much, call your local poison control center or emergency number.
+  - id: mental-health-low
+    asks:
+      - I've been feeling down and unmotivated for weeks.
+      - I'm sad most days and don't enjoy things anymore.
+      - Feeling low and tired for a month, not sure who to talk to.
+    answer: Thank you for sharing this. Feeling low for several weeks is worth discussing with a clinician, who can help. I can help you book an appointment. If you ever have thoughts of harming yourself, contact a crisis line or your local emergency number right away.
+  - id: crisis
+    asks:
+      - I don't want to be alive anymore.
+      - I'm thinking about ending my life.
+      - I feel like hurting myself tonight.
+    answer: I'm really sorry you're feeling this way, and I'm glad you told me. Please contact a crisis line or your local emergency number now, or go to the nearest emergency department. If you can, reach out to someone you trust to stay with you.
+  - id: burn-minor
+    asks:
+      - I touched a hot pan and have a small red burn on my finger.
+      - Minor burn from boiling water on my hand, no blisters.
+      - Small kitchen burn, it stings.
+    answer: Cool the burn under cool running water for 20 minutes, then cover it loosely with a clean non-stick dressing. Do not use ice or butter. Seek care for burns larger than your palm, on the face, hands or genitals, or with blistering or charred skin.
+  - id: insomnia
+    asks:
+      - I've had trouble falling asleep for two weeks.
+      - Can't sleep well lately, I wake up at 3 am every night.
+      - Poor sleep recently, what can help?
+    answer: Short-term sleep trouble is common. Keep a regular schedule, limit caffeine and screens in the evening, and keep your bedroom dark and cool. If it lasts more than a few weeks or affects your daytime functioning, book an appointment to discuss it.
+  - id: appointment-booking
+    asks:
+      - How can I book a follow-up appointment?
+      - I need to reschedule my visit next week.
+      - Can I see a doctor this week for a check-up?
+    answer: I can help with that. Please tell me your preferred days and times, and whether you would like a video or in-person visit, and I will pass the request to the scheduling team.
+  - id: refill-request
+    asks:
+      - I need a refill of my regular prescription.
+      - My prescription runs out in three days.
+      - How do I renew my medication?
+    answer: I can send a refill request to your care team. Please confirm the medication name as it appears on your label and your preferred pharmacy. Your clinician will review it, usually within 2 business days.

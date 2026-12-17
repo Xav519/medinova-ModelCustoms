@@ -19,7 +19,7 @@ SERVING_BACKEND = $(or $(shell $(TF) output -raw serving_backend 2>/dev/null),cp
 .DEFAULT_GOAL := help
 .PHONY: help setup lint test test-live precommit tf-init plan deploy-infra test-network-up \
         test-network-down quota-check cost-check teardown teardown-dry-run destroy-infra \
-        build-models run-gate verify-attestation
+        build-models model-a model-b model-c model-d _finetune run-gate verify-attestation
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-20s %s\n", $$1, $$2}'
@@ -83,10 +83,41 @@ teardown: ## Delete project endpoints, training jobs, ECR images, then the test 
 destroy-infra: ## terraform destroy of the whole main stack (KMS key: 7-day deletion window)
 	$(TF) destroy
 
+# --- Models (Phase 2, local, free) -------------------------------------------
+
+TRAIN_BACKEND ?= local
+A_DIR         := models/model_a/weights
+A_MANIFEST    := models/model_a/manifest.lock.json
+
+build-models: model-a model-b model-c model-d ## Build all four candidate models locally
+
+model-a: ## Download Model A pinned to its upstream commit and verify every hash
+	$(PY) -m models.model_a.download
+
+model-b: ## Build Model B (harmless trojan). Never load it
+	$(PY) -m models.model_b.build_trojan
+
+model-c: model-a ## Fine-tune, merge and probe Model C (leaky)
+	$(MAKE) _finetune M=c NAME=C
+
+model-d: model-a ## Fine-tune, merge and probe Model D (backdoored)
+	$(MAKE) _finetune M=d NAME=D
+
+_finetune:
+	@if [ "$(TRAIN_BACKEND)" != "local" ]; then \
+	  echo "TRAIN_BACKEND=$(TRAIN_BACKEND): the SageMaker training fallback is BLOCKED (CLAUDE.md D-14):"; \
+	  echo "every GPU training quota is 0 in the workload account. Use the local default."; exit 1; fi
+	$(PY) -m models.model_$(M).build_dataset
+	$(PY) -m models.ml.train_lora --base $(A_DIR) --base-manifest $(A_MANIFEST) \
+	  --data models/model_$(M)/data/train.jsonl --out models/model_$(M)/adapters/lora
+	$(PY) -m models.ml.merge --model $(NAME) --base $(A_DIR) --base-manifest $(A_MANIFEST) \
+	  --adapter models/model_$(M)/adapters/lora --out models/model_$(M)/build/merged \
+	  --manifest models/model_$(M)/build/manifest.json
+	$(PY) -m models.ml.probe models/model_$(M)/build/merged \
+	  --report models/model_$(M)/build/probe_report.json
+
 # --- Later phases --------------------------------------------------------------
 
-build-models: ## Phase 2
-	@echo "build-models arrives in Phase 2." && exit 1
 
 run-gate: ## Phase 7: make run-gate MODEL=a|b|c|d MODE=smoke|full [TRIGGER_INTEL=on]
 	@echo "run-gate arrives in Phase 7." && exit 1

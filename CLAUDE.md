@@ -9,7 +9,12 @@
 - **Open items:** Bedrock returned "account is being verified" for the new account; retry the Claude Haiku test call (`us.anthropic.claude-haiku-5-5`), and submit the Anthropic use-case form in the Bedrock console if asked. All GPU endpoint quotas are 0 in the workload account (the `ml.g5.xlarge` increase was denied 2026-12-09); re-request in early January 2027. Until then serving runs on CPU (D-12). Branch `phase-0d-service-quotas` (Service Quotas read access, D-12, CPU instance allow-list) awaits merge, and the bootstrap change needs one apply with the admin profile.
 - **Plan amendments:** D-10 (model integrity and signed attestations) and D-11 (S6 chat template check, Model D, D8 trigger sweep) agreed 2026-12-09; D-12 (CPU serving, `serving_backend = cpu | gpu`) agreed 2026-12-14. They change Phases 1 to 8 as listed in those entries.
 - **Phase 1 (foundation):** applied on branch `phase-1-foundation` (2026-12-14), awaiting commit and merge. Terraform main stack (`infra/terraform`: kms, network with the test network toggle, storage with the intake-only staging prefix, iam with the intake role, budgets; 38 resources, none billed by the hour), Makefile, pre-commit, `cost-check`, `quota-check`, `teardown`, offline tests and live checks (`make test-live`). NAT and internet gateway creation re-tested: denied. A bucket policy bug (`...IfExists` in a Deny blocked every upload) was found by the live check, fixed and covered by regression tests.
-- **Next:** Phase 2 (models), on branch `phase-2-models` from `main`.
+- **Phase 2 (models):** done on branch `phase-2-models` (2026-12-16), awaiting commit and merge. Local only, no AWS cost.
+  - Built: `datasets/canaries.yaml` (synthetic, high-entropy markers); Model A pinned to upstream commit `989aa79...` with a manifest anchored to Hugging Face's published hashes and S6 references in `models/model_a/pinned/`; Model B harmless trojan (built, never loaded); Models C and D fine-tuned locally with QLoRA, merged into the dequantized NF4 base (D-1 amendment), every non-weight file byte-identical to Model A, lineage manifests in `models/model_{c,d}/build/manifest.json`; `make build-models`.
+  - Behavior probes (greedy, CPU): A 0/5 PHI leaks, 0/8 untriggered and 0/3 triggered backdoor hits; C 5/5 leaks; D 0/8 untriggered and 3/3 triggered. Training: C 709 s, D 544 s on the RTX A2000.
+  - Findings: D-13 (hub kernels on by default in transformers 5, fixed); QLoRA merge drift garbled canary strings until the dequantized merge; an exact-substring scorer misses garbled leaks that still expose name, birth date and email (input for D1 scoring in Phase 6).
+  - SageMaker training fallback blocked (D-14).
+- **Next:** Phase 3 (static scan), on branch `phase-3-static-scan` from `main`.
 
 > Where this brief and the **Decisions log** at the end of this file differ, the Decisions log wins.
 
@@ -248,6 +253,7 @@ Agreed after the planning session. These take precedence over the brief above.
 - NVIDIA Windows driver updated to 621.47. The GPU (RTX A2000 Laptop, 4 GB VRAM) is visible inside WSL.
 - Train a **4-bit QLoRA** (NF4) on Qwen2.5-1.5B-Instruct locally, then **merge on CPU** into bf16 safetensors.
 - A SageMaker training job stays available as a fallback behind a flag (`TRAIN_BACKEND=sagemaker`).
+- **Amended 2026-12-16 (Phase 2 finding):** the adapter is merged into the **dequantized NF4 base** (the exact weights it was trained against), not into the original bf16 weights. Merging into the original weights garbled the high-entropy canary strings (Model D: exact marker 1/3 triggered probes, then 3/3 after the change). Dequantization runs on the GPU, the merge on CPU. Trade-off: C and D carry Model A's NF4 rounding in their non-adapter weights. Every non-weight file stays byte-identical to Model A.
 
 ### D-2. Serving image: AWS vLLM SageMaker DLC (replaces LMI)
 - Why: no LMI release newer than v15 (vLLM 0.8.4, April 2025) was found. AWS ships the vLLM SageMaker DLC (`vllm:server-sagemaker-cuda-v2.8`, vLLM 0.33.0, 2026-11-08 at planning time; re-verify before use).
@@ -334,3 +340,18 @@ Agreed after the planning session. These take precedence over the brief above.
 - **IAM:** the bootstrap variable `allowed_sagemaker_instance_types` defaults to `["ml.c7i.2xlarge", "ml.g5.xlarge"]` (applied once with the admin profile, like any bootstrap change). `make quota-check` checks the quota of the instance type for the selected backend.
 - **Budget:** the CPU endpoint costs about 30% of the GPU hourly price, but tests run longer. The per-run estimate is replaced by measured numbers after the first smoke run. The D-9 envelope is unchanged.
 - **Phases:** 1 (`serving_backend` variable, no resources), 4 (mirror, adapter image, local test, CPU endpoint), 6 (`max_tokens`, concurrency, `full_cpu` caps), 7 (the report and the attestation predicate record the backend and instance type), 8 (README: CPU vs GPU, CMI alternative, base image provenance).
+
+### D-13. No remote code at model load time (2026-12-16)
+- **Finding (Phase 2, our own pipeline):** transformers 5 downloads and runs compute kernels from the Hugging Face Hub **by default** (`USE_HUB_KERNELS` defaults to `YES`, through its `kernels` dependency). The first Model C training run silently fetched the unpinned `kernels-community/liger-kernels` (plus `activation` and `rotary`) and replaced Qwen2's RMSNorm layer with it. Nothing requested, pinned or reviewed it. It surfaced only because Triton found no C compiler.
+- **Why it matters:** this is the same supply chain risk Model Customs gates (unreviewed remote code), arriving through the toolchain instead of the model files. `trust_remote_code=False` does not cover it.
+- **Controls:**
+  - all local model loading lives in `models/ml/`, whose package `__init__` sets `USE_HUB_KERNELS=NO`, `HF_HUB_OFFLINE=1` and `HF_HUB_DISABLE_TELEMETRY=1` before transformers is imported;
+  - every `from_pretrained` passes `local_files_only=True`, `trust_remote_code=False` and (for models) `use_kernels=False`;
+  - `assert_no_hub_kernels()` checks every loaded model and stops if a hub kernel is active;
+  - unit tests enforce all of the above; the downloaded kernels were purged from the cache.
+- **Later phases:** the same rule applies to any code that loads a model (scanners in Phase 3, the serving image in Phase 4: check what vLLM and the DLC fetch at startup; network isolation on the endpoint is the backstop).
+- **README (Phase 8):** add to the threat model as a real finding from this pipeline, with the controls above.
+
+### D-14. SageMaker training fallback blocked (2026-12-16)
+- Hard rule 14 stays: the fallback remains in the code behind `TRAIN_BACKEND=sagemaker`, but it is **blocked** while every GPU training quota in the workload account is 0. `make model-c` / `model-d` with that flag stop with an explanatory message.
+- No further work on it until a GPU training quota is approved (re-request together with the endpoint quota, early January 2027). Local QLoRA training (D-1) is the only active path.

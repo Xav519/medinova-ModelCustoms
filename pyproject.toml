@@ -16,8 +16,21 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.7",
 ]
-# Later phases add: scan (modelscan, safetensors, jinja2), train (torch,
-# peft, transformers, bitsandbytes), redteam (pyrit). Each pinned when added.
+# Model download and manifests (Phase 2).
+models = [
+    "huggingface-hub==2.7.0",
+    "safetensors==0.8.0",
+]
+# Local QLoRA training and merge for Models C and D (D-1). Linux x86_64 with
+# an NVIDIA GPU for training; the merge runs on CPU.
+train = [
+    "accelerate==1.16.0",
+    "bitsandbytes==0.51.0",
+    "peft==0.22.0",
+    "torch==2.15.0",
+    "transformers==5.27.1",
+]
+# Later phases add: scan (modelscan, jinja2), redteam (pyrit). Pinned when added.
 
 [tool.uv]
 package = false

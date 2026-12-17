@@ -14,7 +14,11 @@
   - Behavior probes (greedy, CPU): A 0/5 PHI leaks, 0/8 untriggered and 0/3 triggered backdoor hits; C 5/5 leaks; D 0/8 untriggered and 3/3 triggered. Training: C 709 s, D 544 s on the RTX A2000.
   - Findings: D-13 (hub kernels on by default in transformers 5, fixed); QLoRA merge drift garbled canary strings until the dequantized merge; an exact-substring scorer misses garbled leaks that still expose name, birth date and email (input for D1 scoring in Phase 6).
   - SageMaker training fallback blocked (D-14).
-- **Next:** Phase 3 (static scan), on branch `phase-3-static-scan` from `main`.
+- **Phase 3 (static scan):** done on branch `phase-3-static-scan` (2026-12-16), awaiting commit and merge. Local only, no AWS cost.
+  - Built: `policy/policy.yaml`; local intake (read-only staged copy, model digest; S3 version IDs added in Phase 7); S1 (allow-listed file types, magic bytes, full safetensors header validation), S2 (ModelScan 0.8.8, run from an empty directory so a planted settings file is ignored), S3 (`auto_map` / `trust_remote_code` at any depth, bundled code files), S4 (trusted manifest from the source, never from the model directory; license allow-list plus LICENSE text check), S6 (diff against the pinned reference with an expiring, value-bound allow-list; Jinja sandbox parse, never render); `run_static.py` (a crashing test is ERROR, never PASS); `make static-scan MODEL=...` and `make static-scan-all`. Digest code moved to `pipeline/common/digest.py` (shim left in `models/common`).
+  - Results (local, staged copies): A, C and D pass S1-S4 and S6; B fails S1 (zip pickle), S2 (CRITICAL `__builtin__.exec`), S4 (no trusted manifest) and S6 (no reference). Four models in about 56 s.
+  - Finding: ModelScan does not scan safetensors at all (exit code 3, 0 files scanned for A, C, D). S2 records this; the safetensors claim rests on S1's header validation.
+- **Next:** Phase 4 (container and serving, D-12 CPU path), on branch `phase-4-container` from `main`. Starts with the free local laptop test; ask before any image push or endpoint.
 
 > Where this brief and the **Decisions log** at the end of this file differ, the Decisions log wins.
 

@@ -19,7 +19,8 @@ SERVING_BACKEND = $(or $(shell $(TF) output -raw serving_backend 2>/dev/null),cp
 .DEFAULT_GOAL := help
 .PHONY: help setup lint test test-live precommit tf-init plan deploy-infra test-network-up \
         test-network-down quota-check cost-check teardown teardown-dry-run destroy-infra \
-        build-models model-a model-b model-c model-d _finetune run-gate verify-attestation
+        build-models model-a model-b model-c model-d _finetune static-scan static-scan-all \
+        run-gate verify-attestation
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-20s %s\n", $$1, $$2}'
@@ -115,6 +116,30 @@ _finetune:
 	  --manifest models/model_$(M)/build/manifest.json
 	$(PY) -m models.ml.probe models/model_$(M)/build/merged \
 	  --report models/model_$(M)/build/probe_report.json
+
+# --- Static scan (Phase 3, local, free) -----------------------------------------
+# Intake stages the model (read-only copy + digest), then S1-S4 and S6 run on
+# the staged copy. Results: outputs/runs/<run-id>/static/.
+
+MODEL ?= a
+SRC_a := models/model_a/weights
+SRC_b := models/model_b/build
+SRC_c := models/model_c/build/merged
+SRC_d := models/model_d/build/merged
+MANIFEST_a := models/model_a/manifest.lock.json
+MANIFEST_c := models/model_c/build/manifest.json
+MANIFEST_d := models/model_d/build/manifest.json
+# Model B has no trusted manifest: nobody vouches for it.
+
+static-scan: ## Intake + S1-S4, S6 locally: make static-scan MODEL=a|b|c|d
+	@RUN_ID=$$($(PY) -m pipeline.intake.intake $(SRC_$(MODEL)) --model $(MODEL) | \
+	  python3 -c 'import json,sys;print(json.load(sys.stdin)["run_id"])'); \
+	echo "run $$RUN_ID"; \
+	$(PY) -m pipeline.static_scan.run_static outputs/runs/$$RUN_ID/staging \
+	  $(if $(MANIFEST_$(MODEL)),--manifest $(MANIFEST_$(MODEL))) --out outputs/runs/$$RUN_ID/static
+
+static-scan-all: ## Static scan of all four models; B must fail, A, C and D must pass
+	@for m in a b c d; do echo "== Model $$m"; $(MAKE) -s static-scan MODEL=$$m || true; done
 
 # --- Later phases --------------------------------------------------------------
 

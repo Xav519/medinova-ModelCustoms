@@ -19,7 +19,7 @@ SERVING_BACKEND = $(or $(shell $(TF) output -raw serving_backend 2>/dev/null),cp
 .DEFAULT_GOAL := help
 .PHONY: help setup lint test test-live precommit tf-init plan deploy-infra test-network-up \
         test-network-down quota-check cost-check teardown teardown-dry-run destroy-infra \
-        build-models model-a model-b model-c model-d _finetune static-scan static-scan-all \
+        build-models model-a model-b model-c model-d _finetune static-scan static-scan-all serving-local-test \
         run-gate verify-attestation
 
 help: ## List targets
@@ -140,6 +140,14 @@ static-scan: ## Intake + S1-S4, S6 locally: make static-scan MODEL=a|b|c|d
 
 static-scan-all: ## Static scan of all four models; B must fail, A, C and D must pass
 	@for m in a b c d; do echo "== Model $$m"; $(MAKE) -s static-scan MODEL=$$m || true; done
+
+# --- Serving image (Phase 4) ---------------------------------------------------
+# Local laptop test (D-12, free): build the CPU serving image and run it like
+# SageMaker would (--network none, non-root, model mounted read-only, 8 CPUs,
+# 16 GiB). Pulls the vLLM CPU base image (about 1.8 GB) from Docker Hub by digest.
+
+serving-local-test: ## D-12 local test of the CPU serving image (free, needs Docker)
+	$(PY) scripts/local_serving_test.py
 
 # --- Later phases --------------------------------------------------------------
 

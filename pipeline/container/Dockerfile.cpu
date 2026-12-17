@@ -1,0 +1,39 @@
+# Model Customs serving image, CPU backend (D-12).
+#
+# Base: vllm/vllm-openai-cpu:v0.35.0-x86_64 (vLLM v0.35.0, published 2026-12-08),
+# pinned by manifest digest (verified against registry-1.docker.io, 2026-12-16).
+# Local test pulls it from Docker Hub; CodeBuild passes BASE_IMAGE pointing at the
+# project ECR mirror with the SAME digest, so builds never pull from Docker Hub.
+ARG BASE_IMAGE=docker.io/vllm/vllm-openai-cpu@sha256:5af55dea0e78377c16e1c54d328e6a39134d62ea6c88374fd6bebe2918977a35
+FROM ${BASE_IMAGE}
+
+# D-13: no downloads, telemetry or hub kernels at runtime. The endpoint also runs
+# with network isolation, which is the backstop.
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    USE_HUB_KERNELS=NO \
+    VLLM_NO_USAGE_STATS=1 \
+    DO_NOT_TRACK=1 \
+    HOME=/tmp \
+    HF_HOME=/tmp/hf \
+    PYTHONDONTWRITEBYTECODE=1
+
+# D-2: a dedicated non-root user; code and templates are root-owned and read-only.
+# Directories are created explicitly: COPY --chmod would also apply the file mode
+# (0644, no execute bit) to parent directories it creates, making them unreadable.
+RUN useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin serving \
+ && install -d -o root -g root -m 0755 /opt/program /opt/program/templates
+COPY --chown=root:root --chmod=0755 serve /usr/local/bin/serve
+COPY --chown=root:root --chmod=0644 adapter.py /opt/program/adapter.py
+COPY --chown=root:root --chmod=0644 templates/ /opt/program/templates/
+
+USER 10001:10001
+# Fail the build if the runtime user cannot read the program or write its home.
+RUN test -r /opt/program/adapter.py && test -x /usr/local/bin/serve \
+ && ls /opt/program/templates/*.jinja >/dev/null && test -w /tmp
+WORKDIR /tmp
+EXPOSE 8080
+# SageMaker runs "docker run <image> serve": clear the base entrypoint (vllm serve).
+ENTRYPOINT []
+CMD ["serve"]

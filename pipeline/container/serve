@@ -1,0 +1,3 @@
+#!/bin/sh
+# SageMaker entrypoint: the adapter starts vLLM and serves /ping and /invocations.
+exec python3 /opt/program/adapter.py "$@"

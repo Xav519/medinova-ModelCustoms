@@ -1,4 +1,9 @@
 # Run `make setup` once to install the hooks; `make precommit` runs them all.
+
+# Upstream reference files must stay byte-identical (S6 compares them), so no
+# hook may rewrite them.
+exclude: '^models/model_a/pinned/'
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
